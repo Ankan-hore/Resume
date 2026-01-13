@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro-Resume Template Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root { --blue-accent: #5d9cec; --text-main: #333; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; display: flex; background: #f0f2f5; margin: 0; padding: 20px; gap: 20px; }
+        
+        /* Control Panel */
+        .editor-panel { width: 400px; background: white; padding: 20px; border-radius: 8px; height: 95vh; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .section-box { margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        label { display: block; font-size: 11px; font-weight: bold; color: #666; text-transform: uppercase; margin-bottom: 5px; }
+        input, textarea { width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        
+        /* Resume Preview */
+        #resume-sheet { width: 800px; background: white; padding: 50px; min-height: 1000px; box-shadow: 0 0 20px rgba(0,0,0,0.15); color: var(--text-main); position: relative; }
+        .resume-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 20px; }
+        .header-text h1 { margin: 0; font-size: 28px; text-transform: uppercase; }
+        .header-text p { margin: 5px 0; font-size: 18px; color: var(--blue-accent); font-weight: bold; }
+        #profile-img-output { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 2px solid var(--blue-accent); display: none; }
+
+        .block-title { font-weight: bold; border-bottom: 1px solid #ccc; margin-top: 20px; margin-bottom: 8px; font-size: 16px; }
+        .row-flex { display: flex; justify-content: space-between; font-weight: bold; }
+        .content-text { font-size: 14px; white-space: pre-line; margin-bottom: 10px; }
+        
+        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; font-size: 13px; border-top: 1px solid #eee; padding-top: 10px; }
+        .btn-download { background: #27ae60; color: white; border: none; padding: 15px; width: 100%; border-radius: 5px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="editor-panel">
+    <h2>Resume Editor</h2>
+    
+    <div class="section-box">
+        <label>Profile Picture</label>
+        <input type="file" accept="image/*" onchange="previewImage(event)">
+        <label>Full Name</label>
+        <input type="text" id="nameIn" value="Your Name" oninput="sync()">
+        <label>Job Title</label>
+        <input type="text" id="titleIn" value="Software Engineer" oninput="sync()">
+    </div>
+
+    <div class="section-box">
+        <label>Work Experience</label>
+        <input type="text" id="expTitleIn" value="Senior Software Developer" oninput="sync()">
+        <input type="text" id="expLocIn" value="Company – Country" oninput="sync()">
+        <input type="text" id="expDateIn" value="Jan 2022 – Dec 2023" oninput="sync()">
+        <textarea id="expDescIn" rows="4" oninput="sync()">• Developed and maintained software using Java, Python, and C++
+• Led cross-functional teams to deliver successful software projects</textarea>
+    </div>
+
+    <div class="section-box">
+        <label>Education</label>
+        <textarea id="eduIn" rows="3" oninput="sync()">Masters in Software Engineering
+Jan 2019 – Dec 2020
+XYX University, Bangalore</textarea>
+    </div>
+
+    <div class="section-box">
+        <label>Profile Summary</label>
+        <textarea id="profileIn" rows="4" oninput="sync()">I am a software engineer with experience in a variety of programming languages and a track record of delivering high-quality code. I am skilled in problem-solving and have a strong background in computer science.</textarea>
+    </div>
+
+    <div class="section-box">
+        <label>Skills / Languages / Hobbies</label>
+        <input type="text" id="skillsIn" value="SQL, Linux/Unix, Python, C++, JAVA" oninput="sync()">
+        <input type="text" id="langIn" value="English: Proficient, Hindi: Proficient" oninput="sync()">
+        <input type="text" id="hobbyIn" value="Writing, Cricket, Music" oninput="sync()">
+    </div>
+
+    <div class="section-box">
+        <label>Contact Info</label>
+        <input type="text" id="phoneIn" value="+1 2345 6789" oninput="sync()">
+        <input type="text" id="emailIn" value="example@gmail.com" oninput="sync()">
+        <input type="text" id="addrIn" value="#1 road, city/state-0011" oninput="sync()">
+    </div>
+
+    <button class="btn-download" onclick="downloadPDF()">Generate PDF</button>
+</div>
+
+<div id="resume-sheet">
+    <div class="resume-header">
+        <div class="header-text">
+            <h1 id="nameOut">Your Name</h1>
+            <p id="titleOut">Software Engineer</p>
+        </div>
+        <img id="profile-img-output" src="" alt="Profile">
+    </div>
+
+    <div class="block-title">WORK EXPERIENCE</div>
+    <div class="row-flex">
+        <span id="expTitleOut">Senior Software Developer</span>
+        <span id="expDateOut">Jan 2022 – Dec 2023</span>
+    </div>
+    <div id="expLocOut" style="font-style: italic;">Company – Country</div>
+    <div class="content-text" id="expDescOut">• Developed and maintained software using Java, Python, and C++
+• Led cross-functional teams to deliver successful software projects</div>
+
+    <div class="block-title">EDUCATION</div>
+    <div class="content-text" id="eduOut">Masters in Software Engineering
+Jan 2019 – Dec 2020
+XYX University, Bangalore</div>
+
+    <div class="block-title">PROFILE</div>
+    <div class="content-text" id="profileOut">I am a software engineer...</div>
+
+    <div class="block-title">SKILLS</div>
+    <div class="content-text" id="skillsOut">SQL, Linux/Unix, Python, C++, JAVA</div>
+
+    <div class="block-title">LANGUAGES</div>
+    <div class="content-text" id="langOut">English: Proficient, Hindi: Proficient</div>
+
+    <div class="block-title">HOBBIES</div>
+    <div class="content-text" id="hobbyOut">Writing, Cricket, Music</div>
+
+    <div class="contact-grid">
+        <div><strong>Phone:</strong> <span id="phoneOut">+1 2345 6789</span></div>
+        <div><strong>Email:</strong> <span id="emailOut">example@gmail.com</span></div>
+        <div style="grid-column: span 2;"><strong>Address:</strong> <span id="addrOut">#1 road, city/state-0011</span></div>
+    </div>
+</div>
+
+<script>
+    function previewImage(event) {
+        const reader = new FileReader();
+        reader.onload = function() {
+            const output = document.getElementById('profile-img-output');
+            output.src = reader.result;
+            output.style.display = 'block';
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function sync() {
+        document.getElementById('nameOut').innerText = document.getElementById('nameIn').value;
+        document.getElementById('titleOut').innerText = document.getElementById('titleIn').value;
+        document.getElementById('expTitleOut').innerText = document.getElementById('expTitleIn').value;
+        document.getElementById('expDateOut').innerText = document.getElementById('expDateIn').value;
+        document.getElementById('expLocOut').innerText = document.getElementById('expLocIn').value;
+        document.getElementById('expDescOut').innerText = document.getElementById('expDescIn').value;
+        document.getElementById('eduOut').innerText = document.getElementById('eduIn').value;
+        document.getElementById('profileOut').innerText = document.getElementById('profileIn').value;
+        document.getElementById('skillsOut').innerText = document.getElementById('skillsIn').value;
+        document.getElementById('langOut').innerText = document.getElementById('langIn').value;
+        document.getElementById('hobbyOut').innerText = document.getElementById('hobbyIn').value;
+        document.getElementById('phoneOut').innerText = document.getElementById('phoneIn').value;
+        document.getElementById('emailOut').innerText = document.getElementById('emailIn').value;
+        document.getElementById('addrOut').innerText = document.getElementById('addrIn').value;
+    }
+
+    function downloadPDF() {
+        const element = document.getElementById('resume-sheet');
+        html2pdf().from(element).set({
+            margin: 0.3,
+            filename: 'Pro_Resume.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        }).save();
+    }
+</script>
+
+</body>
+</html>
